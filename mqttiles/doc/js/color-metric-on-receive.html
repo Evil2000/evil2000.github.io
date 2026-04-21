@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>color-metric-on-receive</title>
+<link rel="stylesheet" href="https://stackedit.io/res-min/themes/base.css" />
+<script type="text/javascript" src="https://cdn.rawgit.com/google/code-prettify/master/loader/run_prettify.js?skin=sunburst"></script>
+</head>
+<body><div class="container"><h2 id="color-metric-on-receive">Color metric: On Receive</h2>
+
+<p>This handler called when payload received for the metric. <br>
+It has nothing to do with visual representation and usually used to handle received data <code>BEFORE</code> visual state will be updated.</p>
+
+<blockquote>
+  <p><code>Note</code>: This handler is executed each time in <code>CLEAN</code> mode. This means, that previous call state will be cleaned up (any declared variables and functions from previous call will be purged in subsequent call)! <br>
+  To pass data between calls and handlers use <code>event.data</code>.</p>
+</blockquote>
+
+<h3 id="in-this-handler-you-can-use-the-following">In this handler you can use the following:</h3>
+
+
+
+<h4 id="apppublishtopic-payload-retained-qos"><strong><code>app.publish(topic, payload, retained, qos);</code></strong></h4>
+
+<p>Publish <code>payload</code> (String) to <code>topic</code> (String) with specified <code>retained</code> flag (Boolean) and <code>qos</code> (Integer). Example:</p>
+
+
+
+<pre class="prettyprint"><code class="language-js hljs ">app.publish(<span class="hljs-string">'led/color'</span>, <span class="hljs-string">'#ffffff'</span>, <span class="hljs-literal">false</span>, <span class="hljs-number">0</span>);</code></pre>
+
+<hr>
+
+<h4 id="appopenuriuri"><strong><code>app.openUri(uri);</code></strong></h4>
+
+<p>Open specified <code>uri</code> (String) in an external app. <code>uri</code> examples: <br>
+- <code>http://www.example.com/page.html</code> <br>
+- <code>tel:123</code> <br>
+- <code>content://contacts/people/</code></p>
+
+<blockquote>
+  <p>Usually you don’t want to use it in <code>On Receive</code> handler, because <code>On Receive</code> executed every time, when payload received.</p>
+</blockquote>
+
+
+
+<pre class="prettyprint"><code class="language-js hljs ">app.openUri(<span class="hljs-string">'http://www.example.com'</span>);</code></pre>
+
+<hr>
+
+
+
+<h4 id="eventdata"><strong><code>event.data</code></strong></h4>
+
+<p>(Any type) Custom runtime user data, bound to this particular metric. You can get/set any data, which you need to be preserved between calls. <br>
+The data shared between <code>On Receive</code>, <code>On Display</code>, <code>On Tap</code> handlers. So you can set data in <code>On Receive</code> and use this data later in <code>On Display</code>.</p>
+
+<blockquote>
+  <p><code>Warning</code>: never pass functions through <code>event.data</code>! <br>
+  The data <code>NOT</code> preserved between app launches. Usually, because the data is not assigned by default, you want to start your handler’s code with check if data assigned, and then use the data:</p>
+</blockquote>
+
+<p>In <code>On Receive</code> handler:</p>
+
+
+
+<pre class="prettyprint"><code class="language-js hljs "><span class="hljs-keyword">if</span> (!event.data) {
+    event.data = {};
+}
+event.data[<span class="hljs-string">'some flag'</span>] = (event.payload == <span class="hljs-string">'something'</span> ? <span class="hljs-literal">true</span> : <span class="hljs-literal">false</span>);</code></pre>
+
+<p>In <code>On Display</code> or in <code>On Tap</code> handler:</p>
+
+
+
+<pre class="prettyprint"><code class="language-js hljs "><span class="hljs-keyword">if</span> (event.data[<span class="hljs-string">'some flag'</span>]) {
+    <span class="hljs-comment">// do something</span>
+} <span class="hljs-keyword">else</span> {
+    <span class="hljs-comment">// do something other</span>
+}</code></pre>
+
+<hr>
+
+
+
+<h4 id="eventpayload"><strong><code>event.payload</code></strong></h4>
+
+<p>(String) Received raw payload string. You can modify or transform it before it’ll be processed and displayed. For example, you can do the following:</p>
+
+<hr>
+
+<h4 id="eventtopic"><strong><code>event.topic</code></strong></h4>
+
+<p>(String) Topic, from which payload was received. Use it to distinguish topics in case of using wildcards in your topic (e.g. <code>#</code> or <code>+</code>). Example:</p>
+
+
+
+<pre class="prettyprint"><code class="language-js hljs "><span class="hljs-comment">// if you have configured subscription topic like 'ledlamp/+/set'</span>
+<span class="hljs-keyword">if</span> (event.topic == <span class="hljs-string">'ledlamp/kitchen/set'</span>) {
+    <span class="hljs-comment">// do something</span>
+} <span class="hljs-keyword">else</span> {
+    <span class="hljs-comment">// do something other</span>
+}</code></pre></div></body>
+</html>
